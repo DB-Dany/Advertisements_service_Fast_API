@@ -2,24 +2,29 @@ services:
   db:
     image: postgres:16
     environment:
+      # Создаём БД ads при первом старте
       POSTGRES_DB: ads
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
+      # Пробрасываем порт на хост
       - "5432:5432"
     volumes:
+      # Том для сохранения данных БД между перезапусками
       - pgdata:/var/lib/postgresql/data
 
+  # Контейнер с FastAPI приложением
   api:
     build: .
     depends_on:
       - db
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/ads
-      APP_HOST: 0.0.0.0
-      APP_PORT: 8000
-      DB_CONNECT_RETRIES: 30
-      DB_CONNECT_RETRY_DELAY_SEC: 1
+
+      # JWT настройки
+      JWT_SECRET: change_me_to_long_random_secret
+      JWT_ALGORITHM: HS256
+      JWT_EXPIRES_HOURS: 48
     ports:
       - "8000:8000"
 
